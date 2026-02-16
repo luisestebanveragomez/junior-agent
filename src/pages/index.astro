@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner.astro';
+import LoginForm from '../components/LoginForm.astro';
+import SubscriptionForm from '../components/SubscriptionForm.astro';
+import FeedbackForm from '../components/FeedbackForm.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import AsyncActionDemo from '../components/AsyncActionDemo.tsx';
+import AnimatedFeature from '../components/AnimatedFeature.astro';
+---
+
+<Layout>
+	<Banner 
+		title="Bienvenido al Futuro"
+		subtitle="Descubre experiencias digitales que transforman la manera en que interactúas con la tecnología"
+		imageUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80"
+		gallery={[
+			'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80&auto=format&fit=crop',
+			'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80&auto=format&fit=crop',
+			'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200&q=80&auto=format&fit=crop'
+		]}
+		ctaText="Comenzar Ahora"
+		ctaUrl="#forms"
+	/>
+	<section id="forms">
+		<LoginForm />
+		<SubscriptionForm />
+		<FeedbackForm />
+		<NewsletterForm />
+		<AsyncActionDemo client:load />
+		<AnimatedFeature />
+	</section>
+</Layout>

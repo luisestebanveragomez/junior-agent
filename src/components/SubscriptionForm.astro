@@ -1,0 +1,209 @@
+---
+interface Props {
+}
+
+const {  } = Astro.props;
+---
+
+<div class="subscription-container">
+  <div class="subscription-card">
+    <h2>📱 Suscribite Ya!</h2>
+    <p class="subtitle">No te pierdas ninguna oferta</p>
+    <form id="subscription-form">
+      <div class="form-group">
+        <label for="phone">📞 Teléfono</label>
+        <input type="tel" id="phone" name="phone" placeholder="1234567890" required />
+      </div>
+      <div class="form-group">
+        <label for="postal-code">🏠 Código Postal</label>
+        <input type="text" id="postal-code" name="postal-code" placeholder="1234" required />
+      </div>
+      <div class="form-group">
+        <label for="age">🎂 Edad</label>
+        <input type="number" id="age" name="age" placeholder="18" min="1" max="150" required />
+      </div>
+      <div class="form-group">
+        <label for="dni">🪪 DNI</label>
+        <input type="text" id="dni" name="dni" placeholder="12345678" required />
+      </div>
+      <button type="submit">✅ Suscribirse!</button>
+    </form>
+    <p id="message"></p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("subscription-form");
+  const message = document.getElementById("message");
+
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target as HTMLFormElement);
+      const phone = formData.get("phone");
+      const postalCode = formData.get("postal-code");
+      const age = formData.get("age");
+      const dni = formData.get("dni");
+
+      // Validar que todos los campos estén llenos y sean numéricos
+      const fields = [
+        { name: "Teléfono", value: phone },
+        { name: "Código Postal", value: postalCode },
+        { name: "Edad", value: age },
+        { name: "DNI", value: dni }
+      ];
+
+      let hasError = false;
+      let errorMessage = "";
+
+      for (const field of fields) {
+        if (!field.value || field.value.toString().trim() === "") {
+          errorMessage = `Por favor completá el campo ${field.name}`;
+          hasError = true;
+          break;
+        }
+        if (isNaN(Number(field.value))) {
+          errorMessage = `El campo ${field.name} debe ser numérico`;
+          hasError = true;
+          break;
+        }
+      }
+
+      if (!hasError) {
+        console.log("Suscripción:", { phone, postalCode, age, dni });
+        if (message) {
+          message.textContent = "🎉 Suscripción exitosa! Gracias por suscribirte!";
+          message.className = "success";
+        }
+        (e.target as HTMLFormElement).reset();
+      } else {
+        if (message) {
+          message.textContent = errorMessage;
+          message.className = "error";
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .subscription-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(180deg, #ff6b6b 0%, #4ecdc4 50%, #45b7d1 100%);
+    min-height: 50vh;
+  }
+
+  .subscription-card {
+    background: #ffff00;
+    padding: 1.5rem;
+    border: 4px solid #000;
+    border-radius: 0;
+    width: 100%;
+    max-width: 350px;
+    box-shadow: 8px 8px 0px #000;
+    font-family: "Courier New", Courier, monospace;
+  }
+
+  h2 {
+    margin: 0 0 0.25rem;
+    text-align: center;
+    color: #ff00ff;
+    font-size: 1.5rem;
+    text-shadow: 2px 2px 0px #000;
+    font-weight: bold;
+  }
+
+  .subtitle {
+    text-align: center;
+    margin: 0 0 1rem;
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .form-group {
+    margin-bottom: 0.75rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #000;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 3px solid #000;
+    border-radius: 0;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    font-family: "Courier New", Courier, monospace;
+    background: #fff;
+  }
+
+  input:focus {
+    outline: none;
+    background: #e0ffff;
+    border-color: #ff00ff;
+  }
+
+  input::placeholder {
+    color: #888;
+  }
+
+  button {
+    width: 100%;
+    padding: 0.75rem;
+    background: #ff00ff;
+    color: #fff;
+    border: 3px solid #000;
+    border-radius: 0;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0px #000;
+    transition: all 0.1s;
+  }
+
+  button:hover {
+    background: #ff66ff;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px #000;
+  }
+
+  button:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0px 0px 0px #000;
+  }
+
+  #message {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  #message.success {
+    color: #008000;
+    background: #90ee90;
+    padding: 0.5rem;
+    border: 2px solid #000;
+  }
+
+  #message.error {
+    color: #ff0000;
+    background: #ffb6c1;
+    padding: 0.5rem;
+    border: 2px solid #000;
+  }
+</style>

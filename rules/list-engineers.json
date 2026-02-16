@@ -1,0 +1,6 @@
+{
+  "ids": ["esteban", "hey"],
+  "autoActivate": true,
+  "defaultBehavior": "question-first",
+  "maxClarificationRounds": 5
+}

@@ -1,0 +1,241 @@
+---
+interface Props {
+}
+
+const {  } = Astro.props;
+---
+
+<div class="feedback-container">
+  <div class="feedback-card">
+    <h2>💬 Tu Opinión Importa</h2>
+    <p class="subtitle">Ayúdanos a mejorar</p>
+    <form id="feedback-form">
+      <div class="form-group">
+        <label for="name">👤 Nombre</label>
+        <input type="text" id="name" name="name" placeholder="Tu nombre" required />
+      </div>
+      <div class="form-group">
+        <label for="category">📋 Categoría</label>
+        <select id="category" name="category" required>
+          <option value="">Selecciona una opción</option>
+          <option value="bug">🐛 Reportar un error</option>
+          <option value="feature">✨ Sugerir una función</option>
+          <option value="improvement">🔧 Mejora</option>
+          <option value="other">📝 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>⭐ Calificación</label>
+        <div class="rating">
+          <input type="radio" id="star5" name="rating" value="5" required />
+          <label for="star5" title="5 estrellas">★</label>
+          <input type="radio" id="star4" name="rating" value="4" />
+          <label for="star4" title="4 estrellas">★</label>
+          <input type="radio" id="star3" name="rating" value="3" />
+          <label for="star3" title="3 estrellas">★</label>
+          <input type="radio" id="star2" name="rating" value="2" />
+          <label for="star2" title="2 estrellas">★</label>
+          <input type="radio" id="star1" name="rating" value="1" />
+          <label for="star1" title="1 estrella">★</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="message">📝 Mensaje</label>
+        <textarea id="message" name="message" rows="4" placeholder="Escribe tu mensaje aquí..." required></textarea>
+      </div>
+      <button type="submit">📤 Enviar Feedback</button>
+    </form>
+    <p id="feedback-message"></p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("feedback-form");
+  const messageEl = document.getElementById("feedback-message");
+
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target as HTMLFormElement);
+      const name = formData.get("name");
+      const category = formData.get("category");
+      const rating = formData.get("rating");
+      const message = formData.get("message");
+
+      console.log("Feedback:", { name, category, rating, message });
+
+      if (messageEl) {
+        messageEl.textContent = "✅ ¡Gracias por tu feedback! Lo tendremos en cuenta.";
+        messageEl.className = "success";
+      }
+
+      (e.target as HTMLFormElement).reset();
+      
+      // Resetear las estrellas
+      const stars = document.querySelectorAll('input[name="rating"]');
+      stars.forEach((star) => {
+        (star as HTMLInputElement).checked = false;
+      });
+    });
+  }
+</script>
+
+<style>
+  .feedback-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 60vh;
+  }
+
+  .feedback-card {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    color: #764ba2;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    text-align: center;
+    margin: 0 0 1.5rem;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fafafa;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+    background: #ffffff;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #999;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23764ba2' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+  }
+
+  .rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+
+  .rating input {
+    display: none;
+  }
+
+  .rating label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .rating input:checked ~ label,
+  .rating label:hover,
+  .rating label:hover ~ label {
+    color: #ffd700;
+  }
+
+  button {
+    width: 100%;
+    padding: 0.875rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    font-weight: 600;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(118, 75, 162, 0.4);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  #feedback-message {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    transition: all 0.3s;
+  }
+
+  #feedback-message.success {
+    color: #155724;
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+  }
+
+  #feedback-message.error {
+    color: #721c24;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+  }
+</style>

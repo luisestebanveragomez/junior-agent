@@ -1,0 +1,574 @@
+---
+export interface Props {
+  title: string;
+  imageUrl: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaUrl?: string;
+  gallery?: string[];
+}
+
+const {
+  title,
+  imageUrl,
+  subtitle = '',
+  ctaText = 'Explorar',
+  ctaUrl = '#',
+  gallery = [],
+} = Astro.props;
+
+const heroImages = gallery.length > 0 ? gallery : [imageUrl];
+---
+
+<section class="banner pulse-light" data-banner>
+  <div class="banner-background">
+    <div class="gradient-orb orb-1" data-orb></div>
+    <div class="gradient-orb orb-2" data-orb></div>
+    <div class="gradient-orb orb-3" data-orb></div>
+  </div>
+
+  <div class="banner-content">
+    <div class="text-container">
+      <h1 class="banner-title" data-title>{title}</h1>
+      {subtitle && <p class="banner-subtitle" data-subtitle>{subtitle}</p>}
+      <a href={ctaUrl} class="cta-button" data-cta>
+        <span>{ctaText}</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+
+    <div class="image-container" data-image-container>
+      <div class="image-frame" data-image-frame>
+        {heroImages.map((visual, index) => (
+          <img
+            src={visual}
+            alt={`${title} visual ${index + 1}`}
+            class:list={{ 'banner-image': true, 'is-active': index === 0 }}
+            data-gallery-image
+            data-index={index}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+            style={`z-index: ${heroImages.length - index};`}
+          />
+        ))}
+        <div class="image-glow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator" data-scroll>
+    <div class="mouse">
+      <div class="wheel" data-wheel></div>
+    </div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<script>
+  import { animate } from 'motion';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const banner = document.querySelector('[data-banner]');
+    if (!banner) return;
+
+    const bannerEl = banner as HTMLElement;
+    if (bannerEl.dataset.enhanced === 'true') return;
+    bannerEl.dataset.enhanced = 'true';
+
+    const title = bannerEl.querySelector('[data-title]');
+    const subtitle = bannerEl.querySelector('[data-subtitle]');
+    const cta = bannerEl.querySelector('[data-cta]');
+    const imageContainer = bannerEl.querySelector('[data-image-container]');
+    const imageFrame = bannerEl.querySelector('[data-image-frame]');
+    const scrollIndicator = bannerEl.querySelector('[data-scroll]');
+    const wheel = bannerEl.querySelector('[data-wheel]');
+    const orbs = bannerEl.querySelectorAll('[data-orb]');
+    const galleryImages = Array.from(
+      bannerEl.querySelectorAll('[data-gallery-image]')
+    ) as HTMLImageElement[];
+
+    if (!title || galleryImages.length === 0) return;
+
+    // Gallery state
+    let activeImageIndex = 0;
+    let rotationInterval: number | null = null;
+
+    const setInitialGalleryState = () => {
+      galleryImages.forEach((img, index) => {
+        const isActive = index === 0;
+        img.classList.toggle('is-active', isActive);
+        img.style.opacity = isActive ? '1' : '0';
+      });
+    };
+
+    const transitionToImage = (nextIndex: number) => {
+      if (nextIndex === activeImageIndex) return;
+      const current = galleryImages[activeImageIndex];
+      const next = galleryImages[nextIndex];
+      if (!current || !next) return;
+
+      current.animate(
+        [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(0.95) rotateY(-5deg)' },
+        ],
+        { duration: 600, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+      );
+
+      next.classList.add('is-active');
+      next.animate(
+        [
+          { opacity: 0, transform: 'scale(1.05) rotateY(5deg)' },
+          { opacity: 1, transform: 'scale(1) rotateY(0deg)' },
+        ],
+        { duration: 800, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+      );
+
+      current.classList.remove('is-active');
+      activeImageIndex = nextIndex;
+    };
+
+    const startGalleryRotation = () => {
+      if (galleryImages.length <= 1 || rotationInterval) return;
+      rotationInterval = window.setInterval(() => {
+        const nextIndex = (activeImageIndex + 1) % galleryImages.length;
+        transitionToImage(nextIndex);
+      }, 3000);
+    };
+
+    setInitialGalleryState();
+    startGalleryRotation();
+
+    // Reset baseline styles
+    orbs.forEach((orb) => {
+      const el = orb as HTMLElement;
+      el.style.transform = 'scale(0)';
+      el.style.opacity = '0';
+    });
+
+    if (subtitle) {
+      const el = subtitle as HTMLElement;
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+    }
+
+    if (imageContainer) {
+      const el = imageContainer as HTMLElement;
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(100px) perspective(1000px) rotateY(15deg)';
+    }
+
+    if (cta) {
+      const el = cta as HTMLElement;
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px) scale(0.8)';
+    }
+
+    if (scrollIndicator) {
+      const el = scrollIndicator as HTMLElement;
+      el.style.opacity = '0';
+    }
+
+    // Animate background orbs
+    orbs.forEach((orb, index) => {
+      animate(
+        orb as HTMLElement,
+        {
+          transform: ['scale(0)', 'scale(1)'],
+          opacity: [0, 0.6],
+        },
+        {
+          duration: 1.5,
+          delay: index * 0.2,
+        }
+      );
+    });
+
+    // Title animation letter by letter
+    const titleText = title.textContent || '';
+    title.innerHTML = titleText
+      .split('')
+      .map(
+        (char) =>
+          `<span class="char" style="display:inline-block;opacity:0;transform:translateY(50px)">${
+            char === ' ' ? '&nbsp;' : char
+          }</span>`
+      )
+      .join('');
+
+    const chars = title.querySelectorAll('.char');
+    chars.forEach((char, index) => {
+      animate(
+        char as HTMLElement,
+        {
+          opacity: [0, 1],
+          transform: ['translateY(50px)', 'translateY(0)'],
+        },
+        {
+          duration: 0.6,
+          delay: 0.3 + index * 0.05,
+        }
+      );
+    });
+
+    if (subtitle) {
+      animate(
+        subtitle as HTMLElement,
+        { opacity: [0, 1], transform: ['translateY(30px)', 'translateY(0)'] },
+        { duration: 0.8, delay: 0.8 }
+      );
+    }
+
+    if (imageContainer) {
+      animate(
+        imageContainer as HTMLElement,
+        {
+          opacity: [0, 1],
+          transform: [
+            'translateX(100px) perspective(1000px) rotateY(15deg)',
+            'translateX(0) perspective(1000px) rotateY(0deg)',
+          ],
+        },
+        {
+          duration: 1.2,
+          delay: 0.5,
+        }
+      );
+    }
+
+    if (cta) {
+      animate(
+        cta as HTMLElement,
+        { opacity: [0, 1], transform: ['translateY(20px) scale(0.8)', 'translateY(0) scale(1)'] },
+        { duration: 0.6, delay: 1.2 }
+      );
+    }
+
+    if (scrollIndicator) {
+      animate(
+        scrollIndicator as HTMLElement,
+        { opacity: [0, 1], transform: ['translateY(-10px)', 'translateY(0)'] },
+        { duration: 0.6, delay: 1.5 }
+      );
+    }
+
+    // Floating orbs loop
+    orbs.forEach((orb, index) => {
+      animate(
+        orb as HTMLElement,
+        {
+          transform: [
+            'translate(0,0)',
+            'translate(30px,-20px)',
+            'translate(-30px,20px)',
+            'translate(0,0)',
+          ],
+        },
+        {
+          duration: 8 + index * 2,
+          repeat: Infinity,
+        }
+      );
+    });
+
+    if (wheel) {
+      animate(
+        wheel as HTMLElement,
+        { transform: ['translateY(0)', 'translateY(8px)', 'translateY(0)'] },
+        { duration: 1.5, repeat: Infinity }
+      );
+    }
+
+    if (imageContainer && imageFrame) {
+      const containerEl = imageContainer as HTMLElement;
+      const frameEl = imageFrame as HTMLElement;
+
+      containerEl.addEventListener('mouseenter', () => {
+        animate(frameEl, { transform: 'scale(1.05) rotateX(4deg) rotateY(6deg)' }, { duration: 0.4 });
+      });
+
+      containerEl.addEventListener('mouseleave', () => {
+        animate(frameEl, { transform: 'scale(1) rotateX(0deg) rotateY(0deg)' }, { duration: 0.4 });
+      });
+
+      containerEl.addEventListener('mousemove', (event) => {
+        const mouseEvent = event as MouseEvent;
+        const rect = containerEl.getBoundingClientRect();
+        const x = (mouseEvent.clientX - rect.left) / rect.width - 0.5;
+        const y = (mouseEvent.clientY - rect.top) / rect.height - 0.5;
+        frameEl.style.transform = `scale(1.05) rotateY(${x * 12}deg) rotateX(${y * -10}deg)`;
+      });
+    }
+
+    // Scroll-based fade + parallax
+    let scrollRAF: number | null = null;
+    const handleScroll = () => {
+      if (scrollRAF) return;
+
+      scrollRAF = requestAnimationFrame(() => {
+        const scrollY = window.scrollY;
+        const bannerHeight = bannerEl.clientHeight;
+        const scrollProgress = Math.min(scrollY / bannerHeight, 1);
+
+        if (imageContainer) {
+          const containerEl = imageContainer as HTMLElement;
+          const parallaxY = scrollY * 0.15;
+          const scale = 1 + scrollProgress * 0.05;
+          containerEl.style.transform = `translateX(0) perspective(1000px) rotateY(0deg) translateY(${parallaxY}px) scale(${scale})`;
+        }
+
+        bannerEl.style.opacity = String(1 - scrollProgress);
+        scrollRAF = null;
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+  });
+</script>
+
+<style>
+  .banner {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #16213e 100%);
+    perspective: 1200px;
+  }
+
+  .banner-background {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+  }
+
+  .orb-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(120, 58, 236, 0.6) 0%, transparent 70%);
+    top: -10%;
+    left: -10%;
+  }
+
+  .orb-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(236, 58, 150, 0.5) 0%, transparent 70%);
+    bottom: -5%;
+    right: 10%;
+  }
+
+  .orb-3 {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(58, 150, 236, 0.4) 0%, transparent 70%);
+    top: 40%;
+    right: 30%;
+  }
+
+  .banner-content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    max-width: 1400px;
+    width: 90%;
+    padding: 2rem;
+  }
+
+  .text-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .banner-title {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+    background: linear-gradient(135deg, #ffffff 0%, #c2cbff 45%, #ff8ec9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+  }
+
+  .banner-subtitle {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #783aec 0%, #ec3a96 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    width: fit-content;
+    box-shadow: 0 10px 40px rgba(120, 58, 236, 0.4);
+  }
+
+  .cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 50px rgba(120, 58, 236, 0.6);
+  }
+
+  .cta-button svg {
+    transition: transform 0.3s ease;
+  }
+
+  .cta-button:hover svg {
+    transform: translateX(5px);
+  }
+
+  .image-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1600px;
+  }
+
+  .image-frame {
+    position: relative;
+    width: min(600px, 90vw);
+    aspect-ratio: 4 / 3;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow:
+      0 35px 120px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.15);
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.15), transparent);
+    transform-style: preserve-3d;
+  }
+
+  .banner-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  .banner-image.is-active {
+    opacity: 1;
+  }
+
+  .image-glow {
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, rgba(120, 58, 236, 0.35) 0%, rgba(236, 58, 150, 0.35) 100%);
+    border-radius: 32px;
+    z-index: -1;
+    filter: blur(28px);
+    opacity: 0.75;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .mouse {
+    width: 26px;
+    height: 40px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+  }
+
+  .wheel {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+  }
+
+  @media (max-width: 968px) {
+    .banner-content {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 3rem;
+    }
+
+    .text-container {
+      align-items: center;
+    }
+
+    .banner-title {
+      font-size: clamp(2.5rem, 10vw, 4rem);
+    }
+
+    .image-frame {
+      width: 100%;
+    }
+
+    .orb-1,
+    .orb-2,
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .banner-content {
+      width: 95%;
+      padding: 1rem;
+    }
+
+    .cta-button {
+      padding: 0.875rem 1.75rem;
+      font-size: 1rem;
+    }
+  }
+</style>

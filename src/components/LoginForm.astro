@@ -1,0 +1,125 @@
+---
+interface Props {
+}
+
+const {  } = Astro.props;
+---
+
+<div class="login-container">
+  <div class="login-card">
+    <h1>Iniciar Sesión</h1>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+      <button type="submit">Iniciar Sesión</button>
+    </form>
+    <p id="message"></p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("login-form");
+  const message = document.getElementById("message");
+
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target as HTMLFormElement);
+      const email = formData.get("email");
+      const password = formData.get("password");
+
+      console.log("Login attempt:", { email, password });
+
+      if (message) {
+        message.textContent = "Inicio de sesión exitoso!";
+        message.className = "success";
+      }
+
+      (e.target as HTMLFormElement).reset();
+    });
+  }
+</script>
+
+<style>
+  .login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .login-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    text-align: center;
+    color: #111827;
+    font-size: 1.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #374151;
+    font-size: 0.875rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #3245ff;
+    box-shadow: 0 0 0 3px rgba(50, 69, 255, 0.1);
+  }
+
+  button {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(83.21deg, #3245ff 0%, #bc52ee 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  #message {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+
+  #message.success {
+    color: #10b981;
+  }
+</style>
